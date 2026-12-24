@@ -1,0 +1,14 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><title>Job Fair 2570 · เชียงใหม่</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;background:#010619;color:white;font:20px Tahoma,sans-serif}video{width:100vw;height:100dvh;display:block}section{position:fixed;inset:0;background:linear-gradient(transparent 38%,#020b24 92%);display:flex;gap:20px;align-items:end;justify-content:center;padding-bottom:7vh}button{border:1px solid #4eeaff;color:white;background:#071931;padding:16px 25px;font:inherit;border-radius:10px;cursor:pointer}button:first-child{background:#48eaff;color:#05143a}button:hover{box-shadow:0 0 22px #55ffff80}[hidden]{display:none}</style>
+<video loop playsinline src="JobFair-2570.mp4" poster="cover.png" preload="metadata"></video>
+<section><button onclick="start(false)">เปิดวนพร้อมเพลง</button><button onclick="start(true)">เปิดวนแบบปิดเสียง</button></section>
+<script>
+const v=document.querySelector('video'),menu=document.querySelector('section');
+function start(muted){
+ v.muted=muted;v.controls=true;menu.hidden=true;
+ v.requestFullscreen?.().catch(()=>{});
+ v.play().catch(()=>{menu.hidden=false;alert("กรุณาเก็บไฟล์วิดีโอไว้ในโฟลเดอร์เดียวกับ Play.html")})
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){v.pause();menu.hidden=false}})
+</script></html>

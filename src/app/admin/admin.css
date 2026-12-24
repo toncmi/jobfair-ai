@@ -1,0 +1,636 @@
+/*
+ * Admin: the four stations are the frame. Station colour says which station and
+ * nothing else; problems are said in words and marked with hatching.
+ */
+.adm {
+  --rule: #d5dae9;
+  --surface: #ffffff;
+  --muted: #565b7a;
+  --hatch: repeating-linear-gradient(-45deg, var(--color-ink) 0 2px, transparent 2px 7px);
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.55;
+  user-select: text;
+  touch-action: auto;
+}
+.adm :focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-paper);
+}
+.adm h1,
+.adm h2,
+.adm h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.adm .num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top bar with ticket tabs. The active tab is the page itself. */
+.adm-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 0.9rem 2rem 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.adm-bar__brand {
+  padding-bottom: 0.85rem;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.adm-bar__brand span {
+  margin-left: 0.5rem;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.adm-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.adm-tab {
+  padding: 0.6rem 1.1rem 0.75rem;
+  color: var(--color-paper);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm-tab:hover {
+  background: rgb(243 245 251 / 0.1);
+}
+.adm-tab[aria-current="page"] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.adm-bar__who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  padding-bottom: 0.7rem;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.adm-bar__who button {
+  border: 1px solid rgb(243 245 251 / 0.5);
+  padding: 0.3rem 0.8rem;
+  color: var(--color-paper);
+}
+.adm-bar__who button:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.adm-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 4rem;
+}
+.adm-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.adm-page__head h1 {
+  font-size: 28px;
+}
+.adm-page__head p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.adm-page__head .adm-segment {
+  margin-left: auto;
+}
+
+/* Two-way choice such as today / whole event. */
+.adm-segment {
+  display: inline-flex;
+  border: 1px solid var(--color-ink);
+}
+.adm-segment button {
+  padding: 0.35rem 0.9rem;
+  font-weight: 500;
+}
+.adm-segment button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* The station strip: four tickets torn along the bottom. */
+.adm-stubs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.adm-stub {
+  --tear: radial-gradient(circle at 50% 100%, transparent 6px, #000 6.5px);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+  background: var(--surface);
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 12px) no-repeat, var(--tear) bottom / 20px 12px repeat-x;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 12px) no-repeat, var(--tear) bottom / 20px 12px repeat-x;
+}
+.adm-stub__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--station);
+  color: var(--on-station);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.adm-stub__head b {
+  font-size: 22px;
+}
+.adm-stub__head span {
+  font-size: 17px;
+}
+.adm-stub__body {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1.1rem 0.4rem;
+}
+.adm-state {
+  justify-self: start;
+  font-weight: 600;
+}
+/* A problem: bold words led by a hatched square, never colour alone. */
+.adm-state--problem,
+.adm-flag,
+.adm-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+.adm-state--problem::before,
+.adm-flag::before,
+.adm-failed::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: repeating-linear-gradient(-45deg, var(--color-ink) 0 1.5px, transparent 1.5px 4px);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.adm-stub dd.adm-flag {
+  display: inline-flex;
+}
+.adm-state--off {
+  color: var(--muted);
+}
+.adm-stub__seen {
+  color: var(--muted);
+  font-size: 13px;
+}
+.adm-stub__big {
+  margin: 0.6rem 0 0.25rem;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+}
+.adm-stub__big small {
+  margin-left: 0.4rem;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.adm-stub dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.75rem;
+  margin-top: 0.35rem;
+  font-size: 14px;
+}
+.adm-stub dt {
+  color: var(--muted);
+}
+.adm-stub dd {
+  justify-self: end;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* System summary under the strip. */
+.adm-system {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--color-ink);
+  border-bottom: 1px solid var(--rule);
+}
+.adm-system > div {
+  padding: 1rem 1.25rem 1.1rem 0;
+}
+.adm-system > div + div {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--rule);
+}
+.adm-system h2 {
+  font-size: 15px;
+  font-family: var(--font-text);
+  font-weight: 600;
+  color: var(--muted);
+}
+.adm-system .num {
+  font-size: 26px;
+  font-weight: 700;
+}
+.adm-system p {
+  font-size: 14px;
+}
+.adm-meter {
+  position: relative;
+  height: 12px;
+  margin: 0.45rem 0 0.35rem;
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+.adm-meter span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-ink);
+}
+.adm-meter--over span {
+  background: var(--hatch), var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+/* Tables: quiet, numbers right-aligned. */
+.adm-section {
+  margin-top: 2rem;
+}
+.adm-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 0.6rem;
+}
+.adm-section__head h2 {
+  font-size: 20px;
+}
+.adm-section__head p {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+.adm .adm-table select {
+  width: auto;
+  padding: 0.2rem 0.45rem;
+}
+.adm-section__head .adm-button {
+  margin-left: auto;
+}
+.adm-table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border-top: 2px solid var(--color-ink);
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.adm-table th {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--color-ink);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.adm-table td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.adm-table .r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.adm-table tr.is-off td {
+  color: var(--muted);
+}
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.adm-chip i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--station);
+}
+.adm-empty {
+  padding: 1.5rem 0.8rem;
+  color: var(--muted);
+}
+
+/* Buttons and fields. */
+.adm-button {
+  padding: 0.5rem 1.1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-button:hover {
+  background: #2a2f5c;
+}
+.adm-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.adm-button--quiet {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+.adm-button--quiet:hover {
+  background: var(--color-paper-dim);
+}
+.adm-link {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.adm-link + .adm-link {
+  margin-left: 0.9rem;
+}
+
+.adm-form {
+  display: grid;
+  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  padding: 1.25rem;
+  background: var(--surface);
+  border-top: 2px solid var(--color-ink);
+}
+.adm-form--row {
+  border-top: 0;
+  padding: 1rem 0;
+}
+.adm-field {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+.adm-field--wide {
+  grid-column: 1 / -1;
+}
+.adm-field > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.adm-field small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.adm input[type="text"],
+.adm input[type="email"],
+.adm input[type="password"],
+.adm input[type="number"],
+.adm select,
+.adm textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #9aa0bd;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+.adm textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+.adm input:disabled,
+.adm select:disabled,
+.adm textarea:disabled {
+  background: var(--color-paper);
+  color: var(--muted);
+}
+.adm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+.adm-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  accent-color: var(--color-ink);
+}
+.adm-check small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.adm-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  grid-column: 1 / -1;
+}
+.adm-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+.adm-error {
+  padding: 0.5rem 0.75rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+}
+.adm-secret {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.adm-secret code {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+/* Station picker on the settings page. */
+.adm-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.adm-pick button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  background: var(--surface);
+  font-weight: 600;
+}
+.adm-pick button i {
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--station);
+}
+.adm-pick button[aria-pressed="true"] {
+  background: var(--station);
+  color: var(--on-station);
+  box-shadow: none;
+}
+.adm-pick button[aria-pressed="true"] i {
+  background: var(--on-station);
+}
+.adm-fieldset {
+  display: contents;
+}
+.adm-fieldset legend {
+  grid-column: 1 / -1;
+  padding-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.adm-avatar {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  background: var(--color-paper-dim);
+}
+.adm-audit-change {
+  color: var(--muted);
+  font-size: 13px;
+}
+.adm-audit-change b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Sign-in: one form on ink, the four stations along the edge. */
+.adm-login {
+  display: grid;
+  min-height: 100%;
+  grid-template-columns: 14px 14px 14px 14px minmax(0, 1fr);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.adm-login > i {
+  background: var(--station);
+}
+.adm-login__body {
+  display: grid;
+  align-content: center;
+  max-width: 34rem;
+  padding: 3rem clamp(2rem, 8vw, 7rem);
+}
+.adm-login h1 {
+  font-size: 34px;
+}
+.adm-login p {
+  margin-top: 0.4rem;
+  opacity: 0.8;
+}
+.adm-login form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.adm-login .adm-field > span {
+  color: var(--color-paper);
+}
+.adm-login .adm-button {
+  justify-self: start;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.6rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.adm-login .adm-error {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@media (max-width: 1100px) {
+  .adm-stubs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-system {
+    grid-template-columns: 1fr;
+  }
+  .adm-system > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+@media (max-width: 720px) {
+  .adm-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem 0;
+  }
+  .adm-bar__brand {
+    padding-bottom: 0;
+  }
+  .adm-bar__who {
+    padding-bottom: 0;
+  }
+  .adm-tabs {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .adm-page {
+    padding: 1.25rem 1rem 3rem;
+  }
+  .adm-stubs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-login {
+    grid-template-columns: 8px 8px 8px 8px minmax(0, 1fr);
+  }
+}
+.adm-scene {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  background: var(--color-paper-dim);
+}
+.ops button,.ops a{display:inline-block;padding:8px 14px;border:1px solid #519abc;border-radius:10px;margin:5px;cursor:pointer;color:inherit}
+.ops button:disabled{opacity:.45}
+@media print{.ops button,.ops nav,.ops video,.ops img{display:none!important}}

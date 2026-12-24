@@ -1,0 +1,4 @@
+interface:
+  display_name: "Job Fair AI Local Booths"
+  short_description: "Prepare and verify all three Job Fair booths on localhost"
+  default_prompt: "Use $jobfair-local-booths to refresh and test the three localhost booths."

@@ -1,0 +1,27 @@
+{
+  "status":"pending_staff_review",
+  "scenes":{
+    "doctor":"with soft daylight on a clinical examination lamp",
+    "engineer":"with steel beams receding into the background",
+    "pilot":"with morning light beyond the cockpit windows",
+    "ai-programmer":"with cool cyan reflections from the monitors",
+    "scientist":"with softly backlit glassware",
+    "business-person":"with a distant city skyline through glass",
+    "designer":"with warm light on a material sample board",
+    "robot-operator":"with an articulated industrial arm in soft focus",
+    "drone-pilot":"with a distant mountain ridge in morning light",
+    "agritech-specialist":"with neat rows of green crops in soft focus",
+    "data-analyst":"with abstract colored chart shapes in soft focus",
+    "cybersecurity-specialist":"with blue server indicator lights",
+    "clean-energy-engineer":"with sunlight reflected from solar panels",
+    "virtual-world-designer":"with luminous spatial wireframes in the distance",
+    "elder-care-technologist":"with warm daylight and accessible furnishings"
+  },
+  "scripts":{
+    "self-intro":"สวัสดีค่ะ ฉันชอบแก้ปัญหาให้ลูกค้า เคยช่วยจัดระบบรับออเดอร์ในงานโรงเรียน และอยากพัฒนาทักษะด้านงานบริการค่ะ",
+    "shop":"ชวนมารู้จักร้านผ้าทอของชุมชน ลองจับเนื้อผ้า เลือกสีที่ชอบ และฟังเรื่องราวของลวดลายจากคนทอด้วยตัวเอง",
+    "event":"อยากรู้ว่าอาชีพไหนเหมาะกับคุณ ลองถ่ายภาพในบทบาทที่ฝัน ฝึกตอบคำถามสัมภาษณ์ แล้วมาสร้างวิดีโอแนะนำตัวกันค่ะ",
+    "dream-job":"ฉันอยากเป็นนักออกแบบผลิตภัณฑ์ เพราะอยากทำของใช้ที่ผู้สูงอายุจับถนัดมือ ตอนนี้กำลังฝึกวาดแบบและทำต้นแบบจากกระดาษ",
+    "community":"สุดสัปดาห์นี้ชวนทุกคนมาแลกเปลี่ยนทักษะในชุมชน ใครถนัดถ่ายภาพ ทำขนม หรือปลูกผัก มาสอนเพื่อนบ้านกันได้เลย"
+  }
+}

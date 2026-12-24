@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Activity {
+  PHOTO
+  BUSINESS
+  INTERVIEW
+  HUMAN
+}
+
+/// WELCOME exists only on screen, before a session is created.
+/// RESET is represented by ended_at being set.
+enum SessionStage {
+  CONSENT
+  ACTIVITY
+  PROCESSING
+  RESULT
+  QR_CODE
+}
+
+enum SessionEndReason {
+  COMPLETED
+  CANCELLED
+  TIMEOUT
+  CONSENT_DECLINED
+  SUPERSEDED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum ArtifactKind {
+  IMAGE
+  PDF
+  VIDEO
+  AUDIO
+}
+
+enum AdminRole {
+  OWNER
+  OPERATOR
+  VIEWER
+}
+
+model Kiosk {
+  id            String    @id @default(uuid()) @db.Uuid
+  code          String    @unique
+  name          String
+  stationNumber Int       @unique @map("station_number")
+  activity      Activity  @unique
+  keyHash       String?   @unique @map("key_hash")
+  lastSeenAt    DateTime? @map("last_seen_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  config   KioskConfig?
+  sessions Session[]
+  consents ConsentRecord[]
+
+  @@map("kiosks")
+}
+
+model KioskConfig {
+  id                    String   @id @default(uuid()) @db.Uuid
+  kioskId               String   @unique @map("kiosk_id") @db.Uuid
+  enabled               Boolean  @default(true)
+  idleSeconds           Int      @default(90) @map("idle_seconds")
+  warningSeconds        Int      @default(20) @map("warning_seconds")
+  maxRequestsPerSession Int      @default(200) @map("max_requests_per_session")
+  maxGenerationsPerSession Int   @default(3) @map("max_generations_per_session")
+  retentionHours        Int      @default(24) @map("retention_hours")
+  budgetLimitUsd        Decimal? @map("budget_limit_usd") @db.Decimal(10, 2)
+  modelConfig           Json     @default("{}") @map("model_config")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  kiosk Kiosk @relation(fields: [kioskId], references: [id], onDelete: Cascade)
+
+  @@map("kiosk_configs")
+}
+
+model Session {
+  id           String            @id @default(uuid()) @db.Uuid
+  kioskId      String            @map("kiosk_id") @db.Uuid
+  activity     Activity
+  stage        SessionStage      @default(CONSENT)
+  endReason    SessionEndReason? @map("end_reason")
+  requestCount Int               @default(0) @map("request_count")
+  expiresAt    DateTime          @map("expires_at")
+  endedAt      DateTime?         @map("ended_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  kiosk            Kiosk             @relation(fields: [kioskId], references: [id], onDelete: Restrict)
+  consents         ConsentRecord[]
+  jobs             AiJob[]
+  usage            AiUsage[]
+  artifacts        Artifact[]
+  interviewAnswers InterviewAnswer[]
+  interviewReport  InterviewReport?
+
+  @@index([kioskId, endedAt])
+  @@index([endedAt, expiresAt])
+  @@index([activity, createdAt])
+  @@map("sessions")
+}
+
+model ConsentRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  sessionId     String   @map("session_id") @db.Uuid
+  kioskId       String   @map("kiosk_id") @db.Uuid
+  policyVersion String   @map("policy_version")
+  accepted      Boolean
+  scopes        String[]
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  kiosk   Kiosk   @relation(fields: [kioskId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId])
+  @@index([kioskId, createdAt])
+  @@map("consent_records")
+}
+
+/// A job outlives its session: a kiosk reset must not stop it.
+model AiJob {
+  id          String    @id @default(uuid()) @db.Uuid
+  sessionId   String    @map("session_id") @db.Uuid
+  type        String
+  status      JobStatus @default(PENDING)
+  provider    String?
+  model       String?
+  attempts    Int       @default(0)
+  input       Json?
+  output      Json?
+  /// The provider's job id, so a retry resumes a paid job instead of starting a new one.
+  externalId  String?   @map("external_id")
+  /// Lets a QR code point at a result that does not exist yet.
+  downloadTokenHash String? @unique @map("download_token_hash")
+  errorCode   String?   @map("error_code")
+  startedAt   DateTime? @map("started_at")
+  finishedAt  DateTime? @map("finished_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  session   Session    @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  usage     AiUsage[]
+  artifacts Artifact[]
+
+  @@index([sessionId])
+  @@index([status, createdAt])
+  @@map("ai_jobs")
+}
+
+model AiUsage {
+  id           String   @id @default(uuid()) @db.Uuid
+  jobId        String?  @map("job_id") @db.Uuid
+  sessionId    String   @map("session_id") @db.Uuid
+  provider     String
+  model        String
+  inputTokens  Int      @default(0) @map("input_tokens")
+  outputTokens Int      @default(0) @map("output_tokens")
+  costUsd      Decimal  @default(0) @map("cost_usd") @db.Decimal(12, 6)
+  latencyMs    Int?     @map("latency_ms")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  job     AiJob?  @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId])
+  @@index([createdAt])
+  @@index([provider, model])
+  @@map("ai_usage")
+}
+
+model Artifact {
+  id                String       @id @default(uuid()) @db.Uuid
+  sessionId         String       @map("session_id") @db.Uuid
+  jobId             String?      @map("job_id") @db.Uuid
+  kind              ArtifactKind
+  label             String       @default("file")
+  mimeType          String       @map("mime_type")
+  storagePath       String       @map("storage_path")
+  sizeBytes         BigInt       @default(0) @map("size_bytes")
+  downloadTokenHash String?      @unique @map("download_token_hash")
+  downloadCount     Int          @default(0) @map("download_count")
+  expiresAt         DateTime     @map("expires_at")
+  deletedAt         DateTime?    @map("deleted_at")
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  job     AiJob?  @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+  @@index([deletedAt, expiresAt])
+  @@map("artifacts")
+}
+
+model CareerCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique
+  nameTh      String   @map("name_th")
+  description String?
+  skills      String[]
+  promptHint  String?  @map("prompt_hint")
+  /// One short line shown on the career's card at the kiosk.
+  tagline     String?
+  /// The scene the visitor will appear in, shipped under public/careers.
+  imagePath   String?  @map("image_path")
+  /// A career that is new or growing, marked as such on the card.
+  emerging    Boolean  @default(false)
+  sortOrder   Int      @default(0) @map("sort_order")
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([enabled, sortOrder])
+  @@map("career_categories")
+}
+
+model BusinessCategory {
+  id         String   @id @default(uuid()) @db.Uuid
+  slug       String   @unique
+  nameTh     String   @map("name_th")
+  promptHint String?  @map("prompt_hint")
+  sortOrder  Int      @default(0) @map("sort_order")
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([enabled, sortOrder])
+  @@map("business_categories")
+}
+
+model InterviewQuestion {
+  id        String   @id @default(uuid()) @db.Uuid
+  position  String
+  level     String
+  text      String
+  sortOrder Int      @default(0) @map("sort_order")
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  answers InterviewAnswer[]
+
+  @@index([position, level, enabled])
+  @@map("interview_questions")
+}
+
+model InterviewAnswer {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionId    String   @map("session_id") @db.Uuid
+  questionId   String?  @map("question_id") @db.Uuid
+  questionText String   @map("question_text")
+  position     Int
+  transcript   String?
+  skipped      Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  session  Session            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question InterviewQuestion? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, position])
+  @@index([createdAt])
+  @@map("interview_answers")
+}
+
+model InterviewReport {
+  id         String   @id @default(uuid()) @db.Uuid
+  sessionId  String   @unique @map("session_id") @db.Uuid
+  scores     Json
+  strengths  Json
+  improve    Json
+  examples   Json
+  totalScore Decimal? @map("total_score") @db.Decimal(5, 2)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("interview_reports")
+}
+
+model AvatarPreset {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String
+  imagePath       String   @map("image_path")
+  licenseNote     String   @map("license_note")
+  licenseVerified Boolean  @default(false) @map("license_verified")
+  /// The video provider's voice for this presenter.
+  voiceId         String   @default("") @map("voice_id")
+  sortOrder       Int      @default(0) @map("sort_order")
+  enabled         Boolean  @default(false)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([enabled, sortOrder])
+  @@map("avatar_presets")
+}
+
+model AdminUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String    @default("")
+  passwordHash String    @map("password_hash")
+  role         AdminRole @default(VIEWER)
+  disabled     Boolean   @default(false)
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  auditLogs AuditLog[]
+  sessions  AdminSession[]
+
+  @@map("admin_users")
+}
+
+/// Server-side so a sign-out, a disabled account or a password reset ends access at once.
+model AdminSession {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String   @map("admin_user_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String?  @map("admin_user_id") @db.Uuid
+  action      String
+  targetType  String?  @map("target_type")
+  targetId    String?  @map("target_id")
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  adminUser AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+/** Site-wide values staff can change, such as who controls visitors' data. */
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}

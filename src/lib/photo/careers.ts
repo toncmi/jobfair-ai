@@ -1,0 +1,148 @@
+/**
+ * Starting content for career categories. After seeding, the database is the
+ * source of truth, and admins edit it from the dashboard.
+ *
+ * Each image is the empty scene the visitor will appear in, so `promptHint`
+ * describes the same place. Images were generated with ChatGPT for this project.
+ */
+export const CAREERS = [
+  {
+    slug: "doctor",
+    nameTh: "แพทย์",
+    tagline: "ตรวจและรักษาผู้ป่วย",
+    description: "ตรวจ วินิจฉัย และรักษาผู้ป่วย โดยมีเครื่องมือและ AI ช่วยอ่านผลตรวจในอนาคต",
+    skills: ["วิทยาศาสตร์การแพทย์", "การสื่อสารกับผู้ป่วย", "การตัดสินใจภายใต้ความกดดัน"],
+    promptHint: "a medical doctor in a white coat with a stethoscope, in a bright modern hospital examination room",
+    emerging: false,
+  },
+  {
+    slug: "engineer",
+    nameTh: "วิศวกร",
+    tagline: "ออกแบบและสร้างให้ปลอดภัย",
+    description: "ออกแบบ สร้าง และดูแลระบบหรือโครงสร้าง ให้ใช้งานได้จริงและปลอดภัย",
+    skills: ["คณิตศาสตร์และฟิสิกส์", "การแก้ปัญหา", "การทำงานเป็นทีม"],
+    promptHint: "an engineer in a hard hat and safety vest, at a modern construction site with steel beams",
+    emerging: false,
+  },
+  {
+    slug: "pilot",
+    nameTh: "นักบิน",
+    tagline: "พาผู้โดยสารเดินทางทางอากาศ",
+    description: "ควบคุมอากาศยานให้เดินทางอย่างปลอดภัย และตัดสินใจร่วมกับทีมในห้องนักบิน",
+    skills: ["ภาษาอังกฤษ", "การตัดสินใจอย่างรวดเร็ว", "ความละเอียดรอบคอบ"],
+    promptHint: "an airline pilot in a uniform with epaulettes, in an airliner cockpit",
+    emerging: false,
+  },
+  {
+    slug: "ai-programmer",
+    nameTh: "โปรแกรมเมอร์ AI",
+    tagline: "สร้าง AI ที่ช่วยงานคน",
+    description: "เขียนโปรแกรมและพัฒนาระบบ AI ที่ช่วยงานคนในหลายอาชีพ",
+    skills: ["การเขียนโปรแกรม", "การวิเคราะห์ข้อมูล", "การเรียนรู้สิ่งใหม่ตลอดเวลา"],
+    promptHint: "a software developer in smart casual clothes, at a desk with several large monitors in a modern office",
+    emerging: false,
+  },
+  {
+    slug: "scientist",
+    nameTh: "นักวิทยาศาสตร์",
+    tagline: "ทดลองหาความรู้ใหม่",
+    description: "ตั้งคำถาม ทดลอง และค้นหาความรู้ใหม่ เพื่อแก้ปัญหาของผู้คนและโลก",
+    skills: ["การตั้งสมมติฐาน", "การทดลองอย่างเป็นระบบ", "การคิดเชิงวิพากษ์"],
+    promptHint: "a scientist in a lab coat and safety glasses, in a modern research laboratory",
+    emerging: false,
+  },
+  {
+    slug: "business-person",
+    nameTh: "นักธุรกิจ",
+    tagline: "วางแผนและนำทีมสู่เป้าหมาย",
+    description: "มองหาโอกาส วางแผน และนำทีมสร้างสินค้าหรือบริการที่ตอบโจทย์ลูกค้า",
+    skills: ["การวางแผน", "การสื่อสารและเจรจา", "การอ่านข้อมูลการเงิน"],
+    promptHint: "a business professional in a tailored suit, in a modern meeting room with a city view",
+    emerging: false,
+  },
+  {
+    slug: "designer",
+    nameTh: "นักออกแบบ",
+    tagline: "เปลี่ยนไอเดียเป็นงานจริง",
+    description: "เปลี่ยนความคิดให้เป็นภาพ สินค้า หรือประสบการณ์ที่ใช้งานง่ายและน่าสนใจ",
+    skills: ["ความคิดสร้างสรรค์", "การเข้าใจผู้ใช้", "เครื่องมือออกแบบดิจิทัล"],
+    promptHint: "a designer in stylish casual clothes, in a creative studio with sketches and samples",
+    emerging: false,
+  },
+  {
+    slug: "robot-operator",
+    nameTh: "ผู้ควบคุมหุ่นยนต์",
+    tagline: "ดูแลหุ่นยนต์ในโรงงาน",
+    description: "ตั้งค่า ควบคุม และดูแลหุ่นยนต์ในโรงงานหรืองานที่เสี่ยงอันตราย",
+    skills: ["ความรู้เครื่องกลและไฟฟ้า", "การเขียนโปรแกรมพื้นฐาน", "ความปลอดภัยในการทำงาน"],
+    promptHint: "a robotics technician in work overalls, beside an industrial robot arm in a clean factory",
+    emerging: false,
+  },
+  {
+    slug: "drone-pilot",
+    nameTh: "นักบินโดรน",
+    tagline: "บังคับโดรนสำรวจและถ่ายภาพ",
+    description: "บังคับโดรนเพื่อสำรวจ ถ่ายภาพ หรือช่วยงานเกษตรและงานก่อสร้าง",
+    skills: ["การบังคับโดรน", "การอ่านแผนที่และสภาพอากาศ", "กฎหมายการบิน"],
+    promptHint: "a professional drone pilot in an outdoor work jacket, holding a controller in an open field with a drone in the air",
+    emerging: false,
+  },
+  {
+    slug: "agritech-specialist",
+    nameTh: "นักเทคโนโลยีการเกษตร",
+    tagline: "ใช้ข้อมูลช่วยปลูกพืช",
+    description: "ใช้ข้อมูลและเทคโนโลยีช่วยให้การเพาะปลูกได้ผลดีขึ้นและใช้ทรัพยากรน้อยลง",
+    skills: ["ความรู้ด้านการเกษตร", "การใช้เซนเซอร์และข้อมูล", "การทำงานกับเกษตรกร"],
+    promptHint: "an agricultural technology specialist in a field shirt, holding a tablet in a modern greenhouse",
+    emerging: false,
+  },
+  {
+    slug: "data-analyst",
+    nameTh: "นักวิเคราะห์ข้อมูล",
+    tagline: "อ่านตัวเลขช่วยตัดสินใจ",
+    description: "รวบรวมและวิเคราะห์ข้อมูล แล้วเล่าให้ทีมเข้าใจ เพื่อช่วยตัดสินใจได้ถูกต้อง",
+    skills: ["สถิติและคณิตศาสตร์", "เครื่องมือวิเคราะห์ข้อมูล", "การเล่าเรื่องด้วยข้อมูล"],
+    promptHint: "a data analyst in smart casual clothes, in an analytics office with large wall displays of charts",
+    emerging: true,
+  },
+  {
+    slug: "cybersecurity-specialist",
+    nameTh: "ผู้เชี่ยวชาญความปลอดภัยไซเบอร์",
+    tagline: "ปกป้องระบบจากแฮกเกอร์",
+    description: "เฝ้าระวังและป้องกันระบบคอมพิวเตอร์ขององค์กร ไม่ให้ถูกโจมตีหรือข้อมูลรั่วไหล",
+    skills: ["ระบบเครือข่าย", "การคิดแบบผู้โจมตี", "ความรอบคอบ"],
+    promptHint: "a cybersecurity specialist in a dark polo shirt, in a security operations room with a wall of screens",
+    emerging: true,
+  },
+  {
+    slug: "clean-energy-engineer",
+    nameTh: "วิศวกรพลังงานสะอาด",
+    tagline: "ดูแลโซลาร์และกังหันลม",
+    description: "ออกแบบและดูแลระบบผลิตไฟฟ้าจากแสงแดดและลม เพื่อลดการใช้พลังงานที่ก่อมลพิษ",
+    skills: ["ไฟฟ้าและพลังงาน", "การดูแลรักษาระบบ", "ความใส่ใจสิ่งแวดล้อม"],
+    promptHint: "a clean energy engineer in a hard hat and safety vest, at a solar farm with wind turbines on a hill",
+    emerging: true,
+  },
+  {
+    slug: "virtual-world-designer",
+    nameTh: "นักออกแบบโลกเสมือน",
+    tagline: "สร้างประสบการณ์ VR และ AR",
+    description: "ออกแบบโลกเสมือนและประสบการณ์ VR และ AR สำหรับการเรียน การทำงาน และความบันเทิง",
+    skills: ["การออกแบบ 3 มิติ", "การเล่าเรื่อง", "การเข้าใจผู้ใช้"],
+    promptHint: "a virtual reality designer in creative casual clothes, holding a VR headset in a creative technology studio",
+    emerging: true,
+  },
+  {
+    slug: "elder-care-technologist",
+    nameTh: "ผู้ดูแลผู้สูงอายุด้วยเทคโนโลยี",
+    tagline: "ใช้เทคโนโลยีดูแลผู้สูงวัย",
+    description: "ดูแลสุขภาพและชีวิตประจำวันของผู้สูงอายุ โดยใช้อุปกรณ์ติดตามสุขภาพและระบบแจ้งเตือน",
+    skills: ["ความเข้าใจผู้สูงอายุ", "อุปกรณ์สุขภาพดิจิทัล", "ความอดทนและใส่ใจ"],
+    promptHint: "a caregiver in a neat light-blue care uniform, holding a tablet in a warm, bright care home lounge",
+    emerging: true,
+  },
+] as const;
+
+export function careerImagePath(slug: string) {
+  return `/careers/${slug}.jpg`;
+}

@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+coverage/
+.playwright-mcp/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets and generated code
+.env
+.env.*
+!.env.example
+src/generated/
+
+# Private artifacts never leave the server
+storage/
+
+# Local run output and packaged exports
+*.log
+*.zip
+*.tar.gz

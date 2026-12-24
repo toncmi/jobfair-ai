@@ -1,0 +1,532 @@
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+# AI Future Career Experience Platform
+
+Version: 1.0  
+Project Type: Interactive AI Career Exhibition  
+Development Tool: Claude Code  
+AI Gateway: OpenRouter API  
+Deployment: Oracle Cloud VPS (ARM64)  
+Clients: 4 Windows Touchscreen Kiosks
+
+---
+
+## 1. PROJECT OBJECTIVE
+
+พัฒนาแพลตฟอร์มสาธิตอาชีพแห่งอนาคตสำหรับสำนักงานจัดหางาน ประกอบด้วยกิจกรรม AI 4 ระบบ
+
+1. AI Photo Booth
+2. AI Business Creator
+3. AI Interview Simulator
+4. AI Digital Human
+
+ผู้เข้าร่วมงานสามารถใช้งานผ่านจอสัมผัสโดยไม่ต้องสมัครสมาชิก และรับผลงานผ่าน QR Code บนโทรศัพท์มือถือ
+
+ระบบต้องสามารถนำกลับไปใช้ซ้ำในงานนิทรรศการครั้งต่อไปได้
+
+## 2. EXISTING INFRASTRUCTURE
+
+### Oracle Cloud VPS
+
+- Instance: instance-20260528-1941-docker
+- Region: ap-singapore-1
+- Availability Domain: AD-1
+- Shape: VM.Standard.A1.Flex
+- Architecture: ARM64 / aarch64
+- CPU: 2 OCPU
+- Memory: 12 GB
+- Existing Environment: Docker
+- Storage: ต้องตรวจสอบความจุและพื้นที่ว่างจริง
+- Operating System: ต้องตรวจสอบเวอร์ชันจริง
+
+ห้ามสมมติว่า Oracle VPS เป็นเครื่องใหม่หรือไม่มีบริการอื่นทำงานอยู่
+
+### Kiosk Hardware
+
+- Windows PC จำนวน 4 เครื่อง
+- Touchscreen จำนวน 4 จอ
+- Webcam สำหรับ Photo Booth
+- Microphone สำหรับ Interview Simulator
+- Speaker ตามความจำเป็น
+- Internet Connection
+
+แต่ละเครื่องใช้กิจกรรมเฉพาะของตนเอง
+
+## 3. SYSTEM ARCHITECTURE
+
+### Frontend
+- Next.js + TypeScript
+- Tailwind CSS
+- Touchscreen-first Responsive UI
+- Thai Language
+- Fullscreen Kiosk Interface
+- Large Buttons and Accessible Controls
+
+### Backend
+- Next.js API / Server Services
+- PostgreSQL
+- Prisma ORM
+- Redis
+- BullMQ Background Worker
+- AI Provider Adapter
+- Private Artifact Storage
+- Admin Dashboard
+
+### Infrastructure
+- Docker Compose
+- ARM64-compatible Docker Images
+- Caddy Reverse Proxy
+- HTTPS
+- Persistent Volumes
+- Backup and Restore
+- Health Monitoring
+
+### AI Integration
+- OpenRouter API เป็นช่องทางหลัก
+- แยก Model Configuration ตามกิจกรรม
+- รองรับ Provider เฉพาะทางเมื่อจำเป็น
+- ไม่ฝัง API Key ใน Frontend
+- บันทึกการใช้ API และค่าใช้จ่าย
+- รองรับ Timeout, Retry, Error Handling
+- ตรวจสอบ Model Capability จากเอกสารทางการก่อนใช้งานจริง
+
+## 4. KIOSK 01 — AI PHOTO BOOTH
+
+### Objective
+ให้ผู้เข้าร่วมงานถ่ายภาพและทดลองเห็นตนเองในอาชีพแห่งอนาคต
+
+### Functional Requirements
+
+1. แสดงหน้าต้อนรับ
+2. แสดงคำอธิบายการใช้ภาพและขอความยินยอม
+3. เลือกอาชีพจากรายการที่กำหนด
+4. เปิดกล้อง Webcam
+5. แสดงภาพตัวอย่างแบบ Real-time
+6. นับถอยหลัง 3 วินาที
+7. ถ่ายภาพ
+8. อนุญาตให้ถ่ายใหม่
+9. ส่งภาพพร้อม Prompt ไปยัง Image Model
+10. สร้างภาพอาชีพโดยพยายามรักษาใบหน้าต้นฉบับ
+11. แสดงภาพก่อนและหลัง
+12. สร้าง QR Code รับภาพ
+13. ล้าง Session เมื่อจบกิจกรรม
+
+### Career Categories
+
+- แพทย์
+- วิศวกร
+- นักบิน
+- โปรแกรมเมอร์ AI
+- นักวิทยาศาสตร์
+- นักธุรกิจ
+- นักออกแบบ
+- ผู้ควบคุมหุ่นยนต์
+- นักบินโดรน
+- นักเทคโนโลยีการเกษตร
+
+รายการอาชีพต้องแก้ไขได้จาก Admin Dashboard
+
+### Output
+- AI Portrait JPG/PNG
+- QR Code
+- ข้อความอธิบายอาชีพและทักษะที่เกี่ยวข้อง
+
+### Special Requirements
+- ห้ามเปลี่ยนใบหน้าของผู้เข้าร่วมเป็นบุคคลอื่นโดยไม่ตั้งใจ
+- รองรับการสร้างภาพไม่สำเร็จและการลองใหม่
+- ตรวจสอบสิทธิ์การใช้ภาพ
+- ลบภาพต้นฉบับตามนโยบายเก็บข้อมูล
+
+## 5. KIOSK 02 — AI BUSINESS CREATOR
+
+### Objective
+สาธิตการสร้างธุรกิจขนาดเล็กด้วย AI
+
+### Functional Requirements
+
+1. เลือกประเภทธุรกิจ
+2. ระบุชื่อร้านหรือให้ AI เสนอชื่อ
+3. เลือกกลุ่มลูกค้าเป้าหมาย
+4. เลือกสไตล์แบรนด์
+5. AI สร้างแนวคิดธุรกิจ
+6. AI สร้างชื่อและ Slogan
+7. AI สร้างโลโก้ต้นแบบ
+8. AI สร้างภาพโฆษณาสินค้า
+9. AI แนะนำช่องทางการขาย
+10. แสดง Brand Starter Kit
+11. สร้าง QR Code สำหรับดาวน์โหลด
+
+### Business Categories
+- ร้านกาแฟ
+- ร้านอาหาร
+- เบเกอรี่
+- ร้านเสื้อผ้า
+- ธุรกิจความงาม
+- สินค้าเกษตร
+- สินค้าชุมชน
+- ร้านค้าออนไลน์
+- ธุรกิจบริการ
+
+### Output
+- Business Concept
+- Brand Name
+- Slogan
+- Logo Concept
+- Advertisement Image
+- Basic Marketing Plan
+- PDF Brand Starter Kit
+
+### Special Requirements
+- ตรวจสอบผลลัพธ์ JSON ด้วย Schema
+- แยกการสร้างข้อความและการสร้างภาพ
+- ให้ผู้ใช้ตรวจสอบชื่อและข้อความก่อนสร้างภาพ
+- ระบุว่าโลโก้ยังไม่ได้ตรวจสอบเครื่องหมายการค้า
+- ไม่รับประกันรายได้หรือความสำเร็จของธุรกิจ
+
+## 6. KIOSK 03 — AI INTERVIEW SIMULATOR
+
+### Objective
+ช่วยผู้เข้าร่วมฝึกสัมภาษณ์งานด้วย AI
+
+### Functional Requirements
+
+1. เลือกตำแหน่งงาน
+2. เลือกระดับประสบการณ์
+3. แสดงคำแนะนำก่อนสัมภาษณ์
+4. ขออนุญาตใช้ไมโครโฟน
+5. ทดสอบไมโครโฟน
+6. AI สร้างคำถามตามตำแหน่งงาน
+7. แสดงคำถามทีละข้อ
+8. ผู้ใช้ตอบด้วยเสียง
+9. ถอดเสียงภาษาไทย
+10. ผู้ใช้ตรวจแก้ข้อความถอดเสียงได้
+11. AI วิเคราะห์คำตอบตาม Rubric
+12. สร้างรายงานผล
+13. สร้าง QR Code
+
+### Interview Settings
+- 3 คำถามสำหรับโหมดสั้น
+- 5 คำถามสำหรับโหมดเต็ม
+- มีเวลาตอบต่อคำถาม
+- มีปุ่มข้ามคำถาม
+- มีปุ่มหยุดสัมภาษณ์
+
+### Evaluation Criteria
+- ความเกี่ยวข้องกับคำถาม 30%
+- ความชัดเจนในการสื่อสาร 25%
+- การยกตัวอย่างและเหตุผล 25%
+- ความครบถ้วนของคำตอบ 20%
+
+คะแนนเป็นเพียงผลประเมินเพื่อการฝึกฝน ไม่ใช่คะแนนมาตรฐานสำหรับคัดเลือกบุคลากร
+
+### Output
+- Interview Practice Report
+- คะแนนรายด้าน
+- จุดแข็ง
+- จุดที่ควรปรับปรุง
+- ตัวอย่างแนวทางตอบคำถาม
+- PDF Report
+
+### Special Requirements
+- ประเมินจากเนื้อหาคำตอบ ไม่ประเมินรูปลักษณ์ เพศ อายุ หรือคุณลักษณะที่ไม่เกี่ยวข้อง
+- ไม่ใช้ระบบนี้ตัดสินรับหรือปฏิเสธผู้สมัครงาน
+- รองรับการพิมพ์คำตอบสำหรับผู้ที่ไม่สะดวกใช้ไมโครโฟน
+- ห้ามแสดงคำตอบของผู้ใช้คนก่อน
+
+## 7. KIOSK 04 — AI DIGITAL HUMAN
+
+### Objective
+สาธิตอาชีพการผลิตสื่อด้วย AI โดยสร้างวิดีโอพิธีกรเสมือนจริง
+
+### Functional Requirements
+
+1. เลือกตัวละครพิธีกรที่ระบบจัดเตรียมไว้
+2. เลือกหัวข้อวิดีโอ
+3. ป้อนข้อความหรือให้ AI เขียนบทพูด
+4. แสดงบทให้ตรวจสอบ
+5. เลือกเสียงภาษาไทยที่รองรับ
+6. ส่งงานสร้างวิดีโอ
+7. แสดงสถานะประมวลผล
+8. สร้าง QR Code สำหรับติดตามงาน
+9. เมื่อสำเร็จให้ดาวน์โหลด MP4
+10. หากล้มเหลวให้แจ้งข้อผิดพลาดที่เข้าใจง่าย
+
+### Output
+- MP4 Video
+- Thai Speech
+- Digital Presenter
+- QR Code
+
+### Special Requirements
+- ใช้ Avatar ที่มีสิทธิ์ใช้งานเท่านั้น
+- ห้ามสร้างวิดีโอแอบอ้างบุคคลจริงโดยไม่ได้รับอนุญาต
+- ใช้ Background Jobs
+- รองรับสถานะ Pending และ Failed
+- ไม่ให้ผู้เข้าร่วมรอหน้าจอจนกว่าวิดีโอจะเสร็จ
+- ตรวจสอบความสามารถด้าน Thai TTS และ Lip Sync ของ Provider จริง
+- หาก Provider ไม่พร้อม ให้ปิดฟังก์ชันสร้างวิดีโอโดยไม่แสดงผลสำเร็จปลอม
+
+## 8. KIOSK SESSION MANAGEMENT
+
+ทุกกิจกรรมต้องมี Session แยกจากกัน
+
+Session Flow:
+
+WELCOME → CONSENT → ACTIVITY → PROCESSING → RESULT → QR CODE → RESET
+
+Requirements:
+- สร้าง Session ID แบบ UUID
+- มี Kiosk ID
+- Session Timeout
+- Warning ก่อน Reset
+- ล้างข้อมูลหน้าจอหลังจบ
+- Background Jobs ทำงานต่อได้แม้ Kiosk Reset
+- ไม่แสดงข้อมูล Session เก่ากับผู้ใช้ใหม่
+- รองรับการยกเลิกกิจกรรม
+- จำกัดจำนวนคำขอ API ต่อ Session
+
+## 9. QR CODE & ARTIFACT DELIVERY
+
+- สร้าง Download Token แบบสุ่มและคาดเดายาก
+- ใช้ HTTPS
+- Token มีวันหมดอายุ
+- เก็บไฟล์ใน Private Storage
+- ไม่ใช้ Public Bucket
+- รองรับ JPG, PNG, PDF, MP4
+- แสดงสถานะ Pending สำหรับงานวิดีโอ
+- จำกัดอัตราการเข้าถึง
+- ไม่เปิดเผย Session ID หรือข้อมูลส่วนบุคคลใน QR Code
+
+ค่าเริ่มต้นเสนอให้เก็บไฟล์ 24 ชั่วโมง แต่ต้องให้ Admin ปรับตามนโยบายข้อมูลส่วนบุคคลที่ได้รับอนุมัติ
+
+## 10. ADMIN DASHBOARD
+
+### Dashboard
+- จำนวนผู้เข้าร่วมแยกกิจกรรม
+- จำนวนงานสำเร็จ
+- จำนวนงานล้มเหลว
+- เวลาประมวลผลเฉลี่ย
+- ค่าใช้จ่าย API
+- สถานะ Kiosk
+- สถานะ Background Jobs
+- พื้นที่จัดเก็บไฟล์
+
+### Configuration
+- เปิด/ปิดกิจกรรม
+- กำหนด Model ID
+- ตั้งค่าจำนวนครั้งที่สร้างภาพ
+- ตั้งค่าคำถามสัมภาษณ์
+- จัดการรายการอาชีพ
+- จัดการหมวดธุรกิจ
+- จัดการ Avatar
+- กำหนด Budget Limit
+- กำหนด Retention Policy
+
+### Security
+- Admin Login
+- Password Hash
+- Role-based Access
+- Audit Logs
+- Rate Limiting
+
+## 11. DATABASE SCHEMA
+
+ตารางหลัก:
+
+- kiosks
+- kiosk_configs
+- sessions
+- consent_records
+- ai_jobs
+- ai_usage
+- artifacts
+- career_categories
+- business_categories
+- interview_questions
+- interview_answers
+- interview_reports
+- avatar_presets
+- admin_users
+- audit_logs
+
+ใช้ PostgreSQL และ Prisma Migrations
+
+กำหนด Foreign Keys, Indexes, Timestamps และ Data Retention ตามความเหมาะสม
+
+## 12. API DESIGN
+
+- POST /api/sessions
+- POST /api/sessions/:id/consent
+- POST /api/photo/capture
+- POST /api/photo/generate
+- POST /api/business/generate
+- POST /api/interview/start
+- POST /api/interview/answer
+- GET /api/interview/report/:id
+- POST /api/human/generate
+- GET /api/jobs/:id
+- GET /api/artifacts/:token
+- GET /api/admin/dashboard
+- GET /api/health
+
+ทุก Endpoint ต้องมี Input Validation, Authentication/Authorization ตามประเภท, Error Handling และ Rate Limiting
+
+## 13. ORACLE VPS DEPLOYMENT
+
+ใช้ Oracle Cloud Instance เดิม
+
+Shape: VM.Standard.A1.Flex  
+CPU: 2 OCPU  
+RAM: 12 GB  
+Architecture: ARM64
+
+Services:
+- Web Application
+- PostgreSQL
+- Redis
+- BullMQ Worker
+- Caddy HTTPS
+- File Storage
+- Monitoring
+
+ข้อกำหนด:
+- ใช้ Docker Images ที่รองรับ ARM64
+- ตรวจสอบบริการเดิมก่อนติดตั้ง
+- ไม่เปิด PostgreSQL และ Redis สู่ Public Internet
+- จำกัด CPU และ RAM ตามความเหมาะสม
+- มี Health Check
+- มี Restart Policy
+- มี Database Backup
+- มี Disk Monitoring
+- ไม่ประมวลผล AI Model ขนาดใหญ่บน VPS
+- หลีกเลี่ยงการ Render วิดีโอหนักบน VPS
+
+## 14. WINDOWS KIOSK CONFIGURATION
+
+PC 01: /kiosk/photo  
+PC 02: /kiosk/business  
+PC 03: /kiosk/interview  
+PC 04: /kiosk/human
+
+Requirements:
+- Microsoft Edge Kiosk Mode
+- Fullscreen
+- Touchscreen Support
+- Auto Launch
+- Camera/Microphone Permissions
+- No Browser Navigation
+- No Access to Admin Dashboard
+- Automatic Session Reset
+- Network Error Screen
+- Reconnection Handling
+
+## 15. SECURITY & PRIVACY
+
+- HTTPS
+- Server-side API Keys
+- Secure Admin Login
+- Per-Kiosk Authentication
+- Session Isolation
+- Consent Management
+- Private Artifact Storage
+- Automatic File Cleanup
+- No Sensitive Data in Logs
+- No Secrets in Git
+- Backup Encryption
+- Data Access Controls
+- PDPA-aware Data Handling
+
+ก่อนใช้งานจริง ต้องตรวจสอบเงื่อนไขการส่งข้อมูลภาพและเสียงไปยังผู้ให้บริการ AI ภายนอก รวมถึงการแจ้งผู้ใช้และการจัดการข้อมูลของผู้เยาว์
+
+## 16. PERFORMANCE TARGETS
+
+เป้าหมายเบื้องต้นสำหรับการทดสอบ ไม่ใช่ SLA ที่รับประกัน:
+
+- รองรับ 4 Active Kiosk Sessions พร้อมกัน
+- หน้า UI ตอบสนองต่อการสัมผัสภายใน 300 ms ในสภาพเครือข่ายปกติ
+- คำขอทั่วไปของ Backend มี p95 ต่ำกว่า 1 วินาที โดยไม่รวมเวลารอ AI
+- ระบบแสดงสถานะเมื่อ AI ใช้เวลานาน
+- จำกัด Background Jobs ตามทรัพยากรจริง
+- รองรับ API Timeout และ Retry
+- ทดสอบใช้งานต่อเนื่องอย่างน้อย 4 ชั่วโมง
+- ไม่เกิดข้อมูลข้าม Session
+
+ให้วัด CPU, RAM, Disk, API Latency และ Failure Rate ก่อนยืนยันความพร้อม
+
+## 17. DEVELOPMENT PHASES
+
+Phase 0 — Infrastructure Audit  
+Phase 1 — Core Platform & Database  
+Phase 2 — AI Business Creator  
+Phase 3 — AI Photo Booth  
+Phase 4 — AI Interview Simulator  
+Phase 5 — AI Digital Human  
+Phase 6 — Admin Dashboard & QR Delivery  
+Phase 7 — Security, Integration & Load Testing  
+Phase 8 — Production Deployment
+
+## 18. ACCEPTANCE CRITERIA
+
+- Kiosk ทั้ง 4 เครื่องเปิดใช้งานพร้อมกันได้
+- แต่ละ Kiosk แสดงกิจกรรมถูกต้อง
+- ผู้ใช้ไม่ต้องสมัครสมาชิก
+- กล้องและไมโครโฟนใช้งานจริง
+- ผลงานสามารถดาวน์โหลดผ่าน QR Code
+- ไม่มีข้อมูลข้าม Session
+- Admin ดูสถิติและต้นทุนได้
+- AI Failure ไม่ทำให้ระบบทั้งหมดล่ม
+- Background Jobs ทำงานถูกต้อง
+- ระบบลบข้อมูลตามกำหนด
+- มี Backup และ Restore ที่ทดสอบแล้ว
+- มีคู่มือติดตั้งและคู่มือเจ้าหน้าที่
+
+## 19. DELIVERABLES
+
+Claude Code ต้องส่งมอบ:
+
+- Source Code
+- Database Schema
+- Docker Compose
+- ARM64 Dockerfiles
+- Environment Example
+- Deployment Scripts
+- Admin Dashboard
+- Kiosk Applications
+- AI Provider Integration
+- Automated Tests
+- Deployment Documentation
+- User Manual
+- Technical Manual
+- Backup & Restore Instructions
+
+## 20. DEVELOPMENT INSTRUCTIONS FOR CLAUDE CODE
+
+คุณเป็น Senior Full-Stack Engineer, AI Integration Engineer และ DevOps Architect
+
+ให้ดำเนินการดังนี้:
+
+1. อ่าน PRD ฉบับนี้ทั้งหมด
+2. ตรวจสอบ Repository และ Oracle VPS เดิม
+3. ตรวจสอบ Docker Containers, Networks, Ports, Volumes และ Disk
+4. ห้ามลบหรือแก้ไขบริการเดิมโดยไม่ได้รับอนุญาต
+5. สร้าง Architecture Document
+6. สร้าง Database Schema
+7. สร้าง Implementation Plan
+8. ตรวจสอบ OpenRouter Models ที่รองรับจริง
+9. แยก AI Provider Adapter เพื่อรองรับการเปลี่ยนโมเดล
+10. พัฒนาและทดสอบทีละ Phase
+11. รายงานผลการทดสอบจริงทุก Phase
+12. ห้ามสร้าง Fake Integration แล้วอ้างว่าใช้งานจริง
+13. ห้าม Deploy Production โดยไม่ได้รับอนุมัติ
+
+เริ่มจาก Phase 0: Infrastructure Audit เท่านั้น
+
+เมื่อเสร็จแล้วให้สรุป:
+- สภาพเครื่อง Oracle ปัจจุบัน
+- ทรัพยากรที่เหลือ
+- ความเสี่ยง
+- โครงสร้างระบบที่เสนอ
+- โมเดล AI ที่ต้องทดสอบ
+- ค่าใช้จ่ายโดยประมาณ
+- แผนพัฒนาแต่ละ Phase
+
+รอการอนุมัติก่อนเปลี่ยนแปลง Production Infrastructure
